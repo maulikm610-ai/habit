@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDD Ultimate Tracker & Scorecard</title>
+    <!-- Mobile App View Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 15px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+            margin-top: 20px;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 140px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="date"], select, input[type="number"], input[type="time"] {
+            padding: 8px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .paste-box {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: monospace;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+        .btn-container {
+            margin-top: 15px;
+        }
+        button {
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-add { background-color: #3498db; }
+        .btn-add:hover { background-color: #2980b9; }
+        .btn-update { background-color: #2ecc71; display: none; }
+        .btn-update:hover { background-color: #27ae60; }
+        .btn-cancel { background-color: #95a5a6; display: none; margin-left: 10px; }
+        .btn-cancel:hover { background-color: #7f8c8d; }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 15px;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            cursor: pointer;
+            background: #eee;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-weight: bold;
+            color: #555;
+            border-top-left-radius: 6px;
+            border-top-right-radius: 6px;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .total-row { font-weight: bold; background-color: #eaeded !important; }
+        .action-btns button { padding: 4px 8px; font-size: 11px; margin: 2px; }
+        .btn-edit { background-color: #f39c12; }
+        .btn-delete { background-color: #e74c3c; }
+        
+        .high-score { color: #2ecc71; font-weight: bold; background-color: #e8f8f5 !important; }
+        .mid-score { color: #f39c12; font-weight: bold; background-color: #fef9e7 !important; }
+        .low-score { color: #e74c3c; font-weight: bold; background-color: #fadbd8 !important; }
+        .final-score-cell { font-size: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('trackerTab', this)">Tracker</button>
+        <button class="tab-btn" onclick="switchTab('scorecardTab', this)">Score Card</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="trackerTab" class="tab-content active">
+        <h2>Log Daily Data</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="mealDate">1. Date:</label>
+                <input type="date" id="mealDate">
+            </div>
+            <div class="form-group">
+                <label for="mealType">2. Meal Type:</label>
+                <select id="mealType">
+                    <option value="Breakfast">Breakfast</option>
+                    <option value="Lunch">Lunch</option>
+                    <option value="Dinner">Dinner</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="daySteps">Steps (Target 12k):</label>
+                <input type="number" id="daySteps" value="0">
+            </div>
+            <div class="form-group">
+                <label for="dayRunning">Running (KM - 3k):</label>
+                <input type="number" id="dayRunning" step="0.1" value="0">
+            </div>
+            <div class="form-group">
+                <label for="wakeTime">Wake Up (Target 7 AM):</label>
+                <input type="time" id="wakeTime" value="07:00">
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="jsonInput">3. Paste MDD Code:</label>
+            <textarea id="jsonInput" class="paste-box" placeholder="Yahan code paste karein..."></textarea>
+        </div>
+        <div class="btn-container">
+            <button id="addBtn" class="btn-add" onclick="processData()">Log Entry</button>
+            <button id="updateBtn" class="btn-update" onclick="saveEdit()">Update Entry</button>
+            <button id="cancelBtn" class="btn-cancel" onclick="resetForm()">Cancel</button>
+        </div>
+
+        <h2>MDD Meal Entries</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Meal</th>
+                        <th>Food Item</th>
+                        <th>Protein</th>
+                        <th>Carbs</th>
+                        <th>Fat</th>
+                        <th>Sugar</th>
+                        <th>Fiber</th>
+                        <th>Calories</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="mddTableBody"></tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="3">Total</td>
+                        <td id="totalProtein">0.0</td>
+                        <td id="totalCarbs">0.0</td>
+                        <td id="totalFat">0.0</td>
+                        <td id="totalSugar">0.0</td>
+                        <td id="totalFiber">0.0</td>
+                        <td id="totalCalories">0</td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="scorecardTab" class="tab-content">
+        <h2>Daily Ultimate Score Card</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Diet (/60)</th>
+                        <th>Steps</th>
+                        <th>Run</th>
+                        <th>Wake</th>
+                        <th>Raw (/90)</th>
+                        <th>Final (/100)</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // LocalStorage se data load karna (Refresh karne par data delete nahi hoga)
+    let entries = JSON.parse(localStorage.getItem('mdd_entries')) || [];
+    let dailyMetrics = JSON.parse(localStorage.getItem('mdd_metrics')) || {};
+    let editId = null;
+
+    document.getElementById('mealDate').valueAsDate = new Date();
+    updateTable();
+
+    function saveDataToStorage() {
+        localStorage.setItem('mdd_entries', JSON.stringify(entries));
+        localStorage.setItem('mdd_metrics', JSON.stringify(dailyMetrics));
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+        if(tabId === 'scorecardTab') calculateAndRenderScores();
+    }
+
+    function processData() {
+        const date = document.getElementById('mealDate').value;
+        const meal = document.getElementById('mealType').value;
+        const inputStr = document.getElementById('jsonInput').value.trim();
+
+        if (!date || !inputStr) {
+            alert("Fields check karein!");
+            return;
+        }
+
+        try {
+            const parsedData = JSON.parse(inputStr);
+            
+            dailyMetrics[date] = {
+                steps: parseFloat(document.getElementById('daySteps').value) || 0,
+                running: parseFloat(document.getElementById('dayRunning').value) || 0,
+                wakeTime: document.getElementById('wakeTime').value
+            };
+
+            const newEntry = {
+                id: Date.now(),
+                date: date,
+                meal: meal,
+                item: parsedData.item || 'Unknown Item',
+                protein: parseFloat(parsedData.protein) || 0,
+                carbs: parseFloat(parsedData.carbs) || 0,
+                fat: parseFloat(parsedData.fat) || 0,
+                sugar: parseFloat(parsedData.sugar) || 0,
+                fiber: parseFloat(parsedData.fiber) || 0,
+                calories: parseFloat(parsedData.calories) || 0,
+                originalJson: inputStr
+            };
+
+            entries.push(newEntry);
+            saveDataToStorage();
+            updateTable();
+            resetForm();
+        } catch (e) {
+            alert("Invalid Code Format!");
+        }
+    }
+
+    function updateTable() {
+        const tbody = document.getElementById('mddTableBody');
+        tbody.innerHTML = '';
+        let totals = { protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0, calories: 0 };
+
+        entries.forEach(entry => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${entry.date}</td>
+                <td>${entry.meal}</td>
+                <td><strong>${entry.item}</strong></td>
+                <td>${entry.protein.toFixed(1)}</td>
+                <td>${entry.carbs.toFixed(1)}</td>
+                <td>${entry.fat.toFixed(1)}</td>
+                <td>${entry.sugar.toFixed(1)}</td>
+                <td>${entry.fiber.toFixed(1)}</td>
+                <td>${entry.calories.toFixed(0)}</td>
+                <td class="action-btns">
+                    <button class="btn-edit" onclick="editEntry(${entry.id})">Edit</button>
+                    <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
+                </td>
+            `;
+            totals.protein += entry.protein;
+            totals.carbs += entry.carbs;
+            totals.fat += entry.fat;
+            totals.sugar += entry.sugar;
+            totals.fiber += entry.fiber;
+            totals.calories += entry.calories;
+        });
+
+        document.getElementById('totalProtein').innerText = totals.protein.toFixed(1);
+        document.getElementById('totalCarbs').innerText = totals.carbs.toFixed(1);
+        document.getElementById('totalFat').innerText = totals.fat.toFixed(1);
+        document.getElementById('totalSugar').innerText = totals.sugar.toFixed(1);
+        document.getElementById('totalFiber').innerText = totals.fiber.toFixed(1);
+        document.getElementById('totalCalories').innerText = totals.calories.toFixed(0);
+    }
+
+    function calculateAndRenderScores() {
+        const scoreTbody = document.getElementById('scoreTableBody');
+        scoreTbody.innerHTML = '';
+
+        let dateGroups = {};
+        entries.forEach(entry => {
+            if(!dateGroups[entry.date]) {
+                dateGroups[entry.date] = { protein: 0, fiber: 0, fat: 0, carbs: 0, calories: 0, sugar: 0 };
+            }
+            dateGroups[entry.date].protein += entry.protein;
+            dateGroups[entry.date].fiber += entry.fiber;
+            dateGroups[entry.date].fat += entry.fat;
+            dateGroups[entry.date].carbs += entry.carbs;
+            dateGroups[entry.date].calories += entry.calories;
+            dateGroups[entry.date].sugar += entry.sugar;
+        });
+
+        const dates = Object.keys(dateGroups).sort((a,b) => new Date(b) - new Date(a));
+        if(dates.length === 0) {
+            scoreTbody.innerHTML = `<tr><td colspan="7" style="color: #888;">No Data</td></tr>`;
+            return;
+        }
+
+        dates.forEach(date => {
+            const totals = dateGroups[date];
+            const metrics = dailyMetrics[date] || { steps: 0, running: 0, wakeTime: "07:00" };
+
+            let pScore = totals.protein >= 100 ? 10 : (totals.protein / 100) * 10;
+            let fScore = totals.fiber >= 30 ? 10 : (totals.fiber / 30) * 10;
+            let fatScore = totals.fat <= 55 ? 10 : (totals.fat >= 70 ? 0 : 10 - (((totals.fat - 55) / 15) * 10));
+            let carbsScore = totals.carbs <= 300 ? 10 : (totals.carbs >= 400 ? 0 : 10 - (((totals.carbs - 300) / 100) * 10));
+            let calScore = totals.calories <= 1800 ? 10 : (totals.calories >= 2000 ? 0 : 10 - (((totals.calories - 1800) / 200) * 10));
+            let sugarScore = totals.sugar <= 25 ? 10 : (totals.sugar >= 35 ? 0 : 10 - (((totals.sugar - 25) / 10) * 10));
+            
+            let dietRaw = pScore + fScore + fatScore + carbsScore + calScore + sugarScore;
+            let stepsScore = metrics.steps >= 12000 ? 10 : (metrics.steps / 12000) * 10;
+            let runScore = metrics.running >= 3 ? 10 : (metrics.running / 3) * 10;
+
+            let wakeScore = 0;
+            const [hours, minutes] = metrics.wakeTime.split(':').map(Number);
+            const wakeInMinutes = hours * 60 + minutes;
+            if (wakeInMinutes <= 420) wakeScore = 10;
+            else if (wakeInMinutes >= 540) wakeScore = 0;
+            else wakeScore = 10 - (((wakeInMinutes - 420) / 120) * 10);
+
+            let totalRaw = dietRaw + stepsScore + runScore + wakeScore;
+            let final100 = (totalRaw / 90) * 100;
+            let scoreClass = final100 >= 80 ? 'high-score' : (final100 >= 50 ? 'mid-score' : 'low-score');
+
+            const row = scoreTbody.insertRow();
+            row.innerHTML = `
+                <td><strong>${date}</strong></td>
+                <td>${dietRaw.toFixed(1)}</td>
+                <td>${stepsScore.toFixed(1)}</td>
+                <td>${runScore.toFixed(1)}</td>
+                <td>${wakeScore.toFixed(1)}</td>
+                <td>${totalRaw.toFixed(1)}</td>
+                <td class="${scoreClass} final-score-cell">${final100.toFixed(0)}%</td>
+            `;
+        });
+    }
+
+    function deleteEntry(id) {
+        if(confirm("Delete entry?")) {
+            entries = entries.filter(e => e.id !== id);
+            saveDataToStorage();
+            updateTable();
+            if(editId === id) resetForm();
+        }
+    }
+
+    function editEntry(id) {
+        const entry = entries.find(e => e.id === id);
+        if(!entry) return;
+        editId = id;
+        document.getElementById('mealDate').value = entry.date;
+        document.getElementById('mealType').value = entry.meal;
+        document.getElementById('jsonInput').value = entry.originalJson;
+        if(dailyMetrics[entry.date]) {
+            document.getElementById('daySteps').value = dailyMetrics[entry.date].steps;
+            document.getElementById('dayRunning').value = dailyMetrics[entry.date].running;
+            document.getElementById('wakeTime').value = dailyMetrics[entry.date].wakeTime;
+        }
+        document.getElementById('addBtn').style.display = 'none';
+        document.getElementById('updateBtn').style.display = 'inline-block';
+        document.getElementById('cancelBtn').style.display = 'inline-block';
+    }
+
+    function saveEdit() {
+        const inputStr = document.getElementById('jsonInput').value.trim();
+        try {
+            const parsedData = JSON.parse(inputStr);
+            const index = entries.findIndex(e => e.id === editId);
+            if(index !== -1) {
+                const date = document.getElementById('mealDate').value;
+                entries[index].date = date;
+                entries[index].meal = document.getElementById('mealType').value;
+                entries[index].item = parsedData.item || 'Unknown';
+                entries[index].protein = parseFloat(parsedData.protein) || 0;
+                entries[index].carbs = parseFloat(parsedData.carbs) || 0;
+                entries[index].fat = parseFloat(parsedData.fat) || 0;
+                entries[index].sugar = parseFloat(parsedData.sugar) || 0;
+                entries[index].fiber = parseFloat(parsedData.fiber) || 0;
+                entries[index].calories = parseFloat(parsedData.calories) || 0;
+                entries[index].originalJson = inputStr;
+
+                dailyMetrics[date] = {
+                    steps: parseFloat(document.getElementById('daySteps').value) || 0,
+                    running: parseFloat(document.getElementById('dayRunning').value) || 0,
+                    wakeTime: document.getElementById('wakeTime').value
+                };
+
+                saveDataToStorage();
+                updateTable();
+                resetForm();
+            }
+        } catch (e) { alert("Error!"); }
+    }
+
+    function resetForm() {
+        editId = null;
+        document.getElementById('mealDate').valueAsDate = new Date();
+        document.getElementById('jsonInput').value = '';
+        document.getElementById('addBtn').style.display = 'inline-block';
+        document.getElementById('updateBtn').style.display = 'none';
+        document.getElementById('cancelBtn').style.display = 'none';
+    }
+</script>
+</body>
+</html>
