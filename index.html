@@ -7,185 +7,417 @@
     <!-- Mobile App View Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
-            font-family: Arial, sans-serif;
-            margin: 15px;
-            background-color: #f4f6f9;
-            color: #333;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            color: #4a5568;
         }
         .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
             max-width: 1300px;
-            margin: 0 auto;
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: slideIn 0.6s ease-out;
         }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Tabs Layout */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            background: #f7fafc;
+            padding: 6px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 10px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #718096;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .tab-btn.active {
+            background: linear-gradient(145deg, #3182ce, #2c5282);
+            color: white;
+            box-shadow: 0 4px 15px rgba(49, 130, 206, 0.3);
+        }
+
         h2 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 8px;
-            margin-top: 20px;
+            color: #2d3748;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Animated Progress Circle View */
+        .dashboard-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .progress-circle {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin-bottom: 10px;
+        }
+        .progress-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        .bg-circle {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 12;
+        }
+        .progress-ring {
+            fill: none;
+            stroke: #3182ce;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 0 6px rgba(49, 130, 206, 0.3));
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        #currentScoreDisplay {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            display: block;
+            line-height: 1;
+        }
+        .progress-text .unit {
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 500;
+        }
+
+        /* Modern Form Design */
+        .form-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
         }
         .form-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 12px;
+            gap: 14px;
+            margin-bottom: 14px;
         }
         .form-group {
             flex: 1;
-            min-width: 140px;
+            min-width: 150px;
         }
         label {
             display: block;
-            font-weight: bold;
-            margin-bottom: 5px;
-            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #4a5568;
         }
         input[type="date"], select, input[type="number"], input[type="time"] {
-            padding: 8px;
+            padding: 10px;
             width: 100%;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            color: #2d3748;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
         }
         .paste-box {
             width: 100%;
             height: 80px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-family: monospace;
-            box-sizing: border-box;
-            margin-bottom: 12px;
-        }
-        .btn-container {
-            margin-top: 15px;
-        }
-        button {
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        .btn-add { background-color: #3498db; }
-        .btn-add:hover { background-color: #2980b9; }
-        .btn-update { background-color: #2ecc71; display: none; }
-        .btn-update:hover { background-color: #27ae60; }
-        .btn-cancel { background-color: #95a5a6; display: none; margin-left: 10px; }
-        .btn-cancel:hover { background-color: #7f8c8d; }
-        
-        .tabs {
-            display: flex;
-            border-bottom: 2px solid #ddd;
-            margin-bottom: 15px;
-        }
-        .tab-btn {
-            padding: 10px 20px;
-            cursor: pointer;
-            background: #eee;
-            border: none;
-            outline: none;
             font-size: 14px;
-            font-weight: bold;
-            color: #555;
-            border-top-left-radius: 6px;
-            border-top-right-radius: 6px;
-            margin-right: 5px;
-            transition: 0.3s;
         }
-        .tab-btn.active {
-            background: #3498db;
-            color: white;
-        }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
 
+        /* Premium Buttons */
+        .btn-container {
+            margin-top: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        button.action-main-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-add { background: linear-gradient(145deg, #3182ce, #2c5282); box-shadow: 0 4px 12px rgba(49, 130, 206, 0.2); }
+        .btn-add:hover { transform: translateY(-2px); }
+        .btn-update { background: linear-gradient(145deg, #38a169, #2f855a); display: none; }
+        .btn-cancel { background: linear-gradient(145deg, #a0aec0, #718096); display: none; }
+        
+        .btn-pdf { 
+            background: linear-gradient(145deg, #764ba2, #667eea); 
+            box-shadow: 0 4px 12px rgba(118, 75, 162, 0.2);
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+        .btn-pdf:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(118, 75, 162, 0.3); }
+
+        /* Tables & Mobile Compatibility */
         .table-responsive {
             overflow-x: auto;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
         }
         th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
+            padding: 12px;
             text-align: center;
-            font-size: 14px;
+            font-size: 13px;
+            border-bottom: 1px solid #edf2f7;
         }
         th {
-            background-color: #34495e;
-            color: white;
+            background-color: #edf2f7;
+            color: #4a5568;
+            font-weight: 600;
         }
-        tr:nth-child(even) { background-color: #f9f9f9; }
-        .total-row { font-weight: bold; background-color: #eaeded !important; }
-        .action-btns button { padding: 4px 8px; font-size: 11px; margin: 2px; }
-        .btn-edit { background-color: #f39c12; }
-        .btn-delete { background-color: #e74c3c; }
+        tr:hover { background-color: #f8fafc; }
+        .total-row { font-weight: 600; background-color: #edf2f7 !important; color: #2d3748; }
         
-        .high-score { color: #2ecc71; font-weight: bold; background-color: #e8f8f5 !important; }
-        .mid-score { color: #f39c12; font-weight: bold; background-color: #fef9e7 !important; }
-        .low-score { color: #e74c3c; font-weight: bold; background-color: #fadbd8 !important; }
-        .final-score-cell { font-size: 15px; font-weight: bold; }
+        .grid-action-btns button {
+            padding: 6px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-edit { background: #ed8936; }
+        .btn-delete { background: #e53e3e; }
+        
+        .high-score { color: #2f855a; font-weight: 600; background-color: #c6f6d5 !important; border-radius: 6px; padding: 2px 6px; }
+        .mid-score { color: #dd6b20; font-weight: 600; background-color: #feebc8 !important; border-radius: 6px; padding: 2px 6px; }
+        .low-score { color: #9b2c2c; font-weight: 600; background-color: #fed7d7 !important; border-radius: 6px; padding: 2px 6px; }
+
+        /* MOBILE CARD VIEW MODE */
+        @media (max-width: 768px) {
+            body { padding: 5px; }
+            .container { padding: 1rem; border-radius: 15px; }
+            .form-row { flex-direction: column; gap: 10px; }
+            
+            #mddTableBody tr, tfoot tr {
+                display: block;
+                background: #f8fafc;
+                margin-bottom: 10px;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 10px;
+            }
+            #trackerTab th { display: none; }
+            #mddTableBody td {
+                display: flex;
+                justify-content: space-between;
+                padding: 6px 4px;
+                border: none;
+                border-bottom: 1px dashed #e2e8f0;
+            }
+            #mddTableBody td:last-child { border: none; }
+            #mddTableBody td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #718096;
+            }
+            tfoot tr td {
+                display: flex;
+                justify-content: space-between;
+                padding: 6px 4px;
+                border: none;
+            }
+            tfoot tr td::before {
+                content: attr(id-label);
+                font-weight: 600;
+            }
+            
+            #scoreTableBody tr {
+                display: block;
+                background: #f8fafc;
+                margin-bottom: 12px;
+                border: 2px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 12px;
+            }
+            #scorecardTab th { display: none; }
+            #scoreTableBody td {
+                display: flex;
+                justify-content: space-between;
+                padding: 6px 2px;
+                border: none;
+                border-bottom: 1px dashed #e2e8f0;
+                text-align: right;
+            }
+            #scoreTableBody td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #718096;
+                text-align: left;
+            }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('trackerTab', this)">Tracker</button>
-        <button class="tab-btn" onclick="switchTab('scorecardTab', this)">Score Card</button>
+        <button class="tab-btn active" onclick="switchTab('trackerTab', this)">
+            <i class="fas fa-sliders"></i> Tracker
+        </button>
+        <button class="tab-btn" onclick="switchTab('scorecardTab', this)">
+            <i class="fas fa-heart-pulse"></i> Score Card
+        </button>
     </div>
 
-    <!-- TAB 1 -->
+    <!-- TAB 1: TRACKER -->
     <div id="trackerTab" class="tab-content active">
-        <h2>Log Daily Data</h2>
-        <div class="form-row">
-            <div class="form-group">
-                <label for="mealDate">1. Date:</label>
-                <input type="date" id="mealDate">
+        <div class="dashboard-header">
+            <div class="progress-circle">
+                <svg>
+                    <circle class="bg-circle" cx="80" cy="80" r="70"></circle>
+                    <circle class="progress-ring" id="scoreRing" cx="80" cy="80" r="70"></circle>
+                </svg>
+                <div class="progress-text">
+                    <span id="currentScoreDisplay">0%</span>
+                    <span class="unit">Day Score</span>
+                </div>
             </div>
-            <div class="form-group">
-                <label for="mealType">2. Meal Type:</label>
-                <select id="mealType">
-                    <option value="Breakfast">Breakfast</option>
-                    <option value="Lunch">Lunch</option>
-                    <option value="Dinner">Dinner</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label for="daySteps">Steps (Target 12k):</label>
-                <input type="number" id="daySteps" value="0">
-            </div>
-            <div class="form-group">
-                <label for="dayRunning">Running (KM - 3k):</label>
-                <input type="number" id="dayRunning" step="0.1" value="0">
-            </div>
-            <div class="form-group">
-                <label for="wakeTime">Wake Up (Target 7 AM):</label>
-                <input type="time" id="wakeTime" value="07:00">
-            </div>
-        </div>
-        <div class="form-group">
-            <label for="jsonInput">3. Paste MDD Code:</label>
-            <textarea id="jsonInput" class="paste-box" placeholder="Yahan code paste karein..."></textarea>
-        </div>
-        <div class="btn-container">
-            <button id="addBtn" class="btn-add" onclick="processData()">Log Entry</button>
-            <button id="updateBtn" class="btn-update" onclick="saveEdit()">Update Entry</button>
-            <button id="cancelBtn" class="btn-cancel" onclick="resetForm()">Cancel</button>
+            <p style="font-size: 13px; color: #718096; font-weight: 500;">Selected Date Score Overview</p>
         </div>
 
-        <h2>MDD Meal Entries</h2>
+        <h2><i class="fas fa-calendar-plus" style="color:#3182ce;"></i> Log Daily Data</h2>
+        <div class="form-card">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mealDate">1. Date:</label>
+                    <input type="date" id="mealDate" onchange="loadExistingMetricsForDate(); updateLiveRingScore();">
+                </div>
+                <div class="form-group">
+                    <label for="mealType">2. Meal Type:</label>
+                    <select id="mealType">
+                        <option value="Breakfast">Breakfast</option>
+                        <option value="Lunch">Lunch</option>
+                        <option value="Dinner">Dinner</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="daySteps"><i class="fas fa-shoe-prints"></i> Steps (Target 12k):</label>
+                    <input type="number" id="daySteps" placeholder="Enter steps..." oninput="updateLiveRingScore()">
+                </div>
+                <div class="form-group">
+                    <label for="dayRunning"><i class="fas fa-running"></i> Running (KM - 3k):</label>
+                    <input type="number" id="dayRunning" step="0.1" placeholder="Enter KM..." oninput="updateLiveRingScore()">
+                </div>
+                <div class="form-group">
+                    <label for="wakeTime"><i class="fas fa-clock"></i> Wake Up (Target 7 AM):</label>
+                    <input type="time" id="wakeTime" onchange="updateLiveRingScore()">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 12px;">
+                <label for="jsonInput"><i class="fas fa-code"></i> 3. Paste MDD Code:</label>
+                <textarea id="jsonInput" class="paste-box" placeholder="Paste your MDD format code block here..."></textarea>
+            </div>
+            <div class="btn-container">
+                <button id="addBtn" class="action-main-btn btn-add" onclick="processData()">
+                    <i class="fas fa-plus-circle"></i> Log Entry
+                </button>
+                <button id="updateBtn" class="action-main-btn btn-update" onclick="saveEdit()">
+                    <i class="fas fa-check-circle"></i> Update Entry
+                </button>
+                <button id="cancelBtn" class="action-main-btn btn-cancel" onclick="resetForm()">Cancel</button>
+            </div>
+        </div>
+
+        <button class="action-main-btn btn-pdf" onclick="generateCleanPDF()">
+            <i class="fas fa-file-pdf"></i> Download Today's Metrics Report (PDF)
+        </button>
+
+        <h2><i class="fas fa-utensils" style="color:#38a169;"></i> MDD Meal Entries</h2>
         <div class="table-responsive">
             <table>
                 <thead>
@@ -205,13 +437,13 @@
                 <tbody id="mddTableBody"></tbody>
                 <tfoot>
                     <tr class="total-row">
-                        <td colspan="3">Total</td>
-                        <td id="totalProtein">0.0</td>
-                        <td id="totalCarbs">0.0</td>
-                        <td id="totalFat">0.0</td>
-                        <td id="totalSugar">0.0</td>
-                        <td id="totalFiber">0.0</td>
-                        <td id="totalCalories">0</td>
+                        <td colspan="3">Total Summary</td>
+                        <td id="totalProtein" id-label="Total Protein">0.0</td>
+                        <td id="totalCarbs" id-label="Total Carbs">0.0</td>
+                        <td id="totalFat" id-label="Total Fat">0.0</td>
+                        <td id="totalSugar" id-label="Total Sugar">0.0</td>
+                        <td id="totalFiber" id-label="Total Fiber">0.0</td>
+                        <td id="totalCalories" id-label="Total Calories">0</td>
                         <td></td>
                     </tr>
                 </tfoot>
@@ -219,15 +451,22 @@
         </div>
     </div>
 
-    <!-- TAB 2 -->
+    <!-- TAB 2: SCORE CARD -->
     <div id="scorecardTab" class="tab-content">
-        <h2>Daily Ultimate Score Card</h2>
+        <h2><i class="fas fa-chart-line" style="color:#764ba2;"></i> Daily Ultimate Score Card</h2>
         <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Diet (/60)</th>
+                        <th>Food Items</th>
+                        <th>Protein</th>
+                        <th>Carbs</th>
+                        <th>Fat</th>
+                        <th>Sugar</th>
+                        <th>Fiber</th>
+                        <th>Calories</th>
+                        <th>Diet Score (/60)</th>
                         <th>Steps</th>
                         <th>Run</th>
                         <th>Wake</th>
@@ -242,17 +481,91 @@
 </div>
 
 <script>
-    // LocalStorage se data load karna (Refresh karne par data delete nahi hoga)
     let entries = JSON.parse(localStorage.getItem('mdd_entries')) || [];
     let dailyMetrics = JSON.parse(localStorage.getItem('mdd_metrics')) || {};
     let editId = null;
 
-    document.getElementById('mealDate').valueAsDate = new Date();
-    updateTable();
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById('mealDate').valueAsDate = new Date();
+        loadExistingMetricsForDate();
+        updateTable();
+        updateLiveRingScore();
+    });
 
     function saveDataToStorage() {
         localStorage.setItem('mdd_entries', JSON.stringify(entries));
         localStorage.setItem('mdd_metrics', JSON.stringify(dailyMetrics));
+    }
+
+    function loadExistingMetricsForDate() {
+        const selectedDate = document.getElementById('mealDate').value;
+        if(dailyMetrics[selectedDate]) {
+            document.getElementById('daySteps').value = dailyMetrics[selectedDate].steps !== undefined ? dailyMetrics[selectedDate].steps : "";
+            document.getElementById('dayRunning').value = dailyMetrics[selectedDate].running !== undefined ? dailyMetrics[selectedDate].running : "";
+            document.getElementById('wakeTime').value = dailyMetrics[selectedDate].wakeTime || "";
+        } else {
+            document.getElementById('daySteps').value = "";
+            document.getElementById('dayRunning').value = "";
+            document.getElementById('wakeTime').value = "";
+        }
+    }
+
+    let currentRawScores = { diet: 0, steps: 0, run: 0, wake: 0, total: 0, macros: {} };
+
+    function updateLiveRingScore() {
+        const date = document.getElementById('mealDate').value;
+        const ring = document.getElementById('scoreRing');
+        const radius = ring.r.baseVal.value;
+        const circumference = 2 * Math.PI * radius;
+        ring.style.strokeDasharray = `${circumference} ${circumference}`;
+
+        let totalProtein = 0, totalFiber = 0, totalFat = 0, totalCarbs = 0, totalCalories = 0, totalSugar = 0;
+        entries.forEach(entry => {
+            if(entry.date === date) {
+                totalProtein += entry.protein; totalFiber += entry.fiber; totalFat += entry.fat;
+                totalCarbs += entry.carbs; totalCalories += entry.calories; totalSugar += entry.sugar;
+            }
+        });
+
+        let pScore = totalProtein >= 100 ? 10 : (totalProtein / 100) * 10;
+        let fScore = totalFiber >= 30 ? 10 : (totalFiber / 30) * 10;
+        let fatScore = totalFat <= 55 ? 10 : (totalFat >= 70 ? 0 : 10 - (((totalFat - 55) / 15) * 10));
+        let carbsScore = totalCarbs <= 300 ? 10 : (totalCarbs >= 400 ? 0 : 10 - (((totalCarbs - 300) / 100) * 10));
+        let calScore = totalCalories <= 1800 ? 10 : (totalCalories >= 2000 ? 0 : 10 - (((totalCalories - 1800) / 200) * 10));
+        let sugarScore = totalSugar <= 25 ? 10 : (totalSugar >= 35 ? 0 : 10 - (((totalSugar - 25) / 10) * 10));
+        let dietRaw = pScore + fScore + fatScore + carbsScore + calScore + sugarScore;
+        
+        let stepsVal = parseFloat(document.getElementById('daySteps').value) || 0;
+        let runningVal = parseFloat(document.getElementById('dayRunning').value) || 0;
+        let wakeVal = document.getElementById('wakeTime').value;
+
+        let stepsScore = stepsVal >= 12000 ? 10 : (stepsVal / 12000) * 10;
+        let runScore = runningVal >= 3 ? 10 : (runningVal / 3) * 10;
+
+        let wakeScore = 0;
+        if (wakeVal) {
+            const [hours, minutes] = wakeVal.split(':').map(Number);
+            const wakeInMinutes = hours * 60 + minutes;
+            if (wakeInMinutes <= 420) wakeScore = 10;
+            else if (wakeInMinutes >= 540) wakeScore = 0;
+            else wakeScore = 10 - (((wakeInMinutes - 420) / 120) * 10);
+        }
+
+        let totalRaw = dietRaw + stepsScore + runScore + wakeScore;
+        let final100 = Math.round((totalRaw / 90) * 100);
+        if(isNaN(final100) || final100 < 0) final100 = 0;
+        if(final100 > 100) final100 = 100;
+
+        currentRawScores.diet = dietRaw;
+        currentRawScores.steps = stepsScore;
+        currentRawScores.run = runScore;
+        currentRawScores.wake = wakeScore;
+        currentRawScores.total = totalRaw;
+        currentRawScores.macros = { protein: totalProtein, fiber: totalFiber, fat: totalFat, carbs: totalCarbs, sugar: totalSugar, calories: totalCalories };
+
+        document.getElementById('currentScoreDisplay').innerText = final100 + "%";
+        const offset = circumference - (final100 / 100) * circumference;
+        ring.style.strokeDashoffset = offset;
     }
 
     function switchTab(tabId, btn) {
@@ -267,42 +580,31 @@
         const date = document.getElementById('mealDate').value;
         const meal = document.getElementById('mealType').value;
         const inputStr = document.getElementById('jsonInput').value.trim();
-
-        if (!date || !inputStr) {
-            alert("Fields check karein!");
-            return;
-        }
+        if (!date || !inputStr) { alert("Fields check karein!"); return; }
 
         try {
             const parsedData = JSON.parse(inputStr);
-            
-            dailyMetrics[date] = {
-                steps: parseFloat(document.getElementById('daySteps').value) || 0,
-                running: parseFloat(document.getElementById('dayRunning').value) || 0,
-                wakeTime: document.getElementById('wakeTime').value
-            };
+            if (!dailyMetrics[date]) dailyMetrics[date] = {};
+
+            const stepsInput = document.getElementById('daySteps').value.trim();
+            const runningInput = document.getElementById('dayRunning').value.trim();
+            const wakeInput = document.getElementById('wakeTime').value;
+
+            if (stepsInput !== "") dailyMetrics[date].steps = parseFloat(stepsInput);
+            if (runningInput !== "") dailyMetrics[date].running = parseFloat(runningInput);
+            if (wakeInput !== "") dailyMetrics[date].wakeTime = wakeInput;
 
             const newEntry = {
-                id: Date.now(),
-                date: date,
-                meal: meal,
-                item: parsedData.item || 'Unknown Item',
-                protein: parseFloat(parsedData.protein) || 0,
-                carbs: parseFloat(parsedData.carbs) || 0,
-                fat: parseFloat(parsedData.fat) || 0,
-                sugar: parseFloat(parsedData.sugar) || 0,
-                fiber: parseFloat(parsedData.fiber) || 0,
-                calories: parseFloat(parsedData.calories) || 0,
+                id: Date.now(), date: date, meal: meal, item: parsedData.item || 'Unknown Item',
+                protein: parseFloat(parsedData.protein) || 0, carbs: parseFloat(parsedData.carbs) || 0,
+                fat: parseFloat(parsedData.fat) || 0, sugar: parseFloat(parsedData.sugar) || 0,
+                fiber: parseFloat(parsedData.fiber) || 0, calories: parseFloat(parsedData.calories) || 0,
                 originalJson: inputStr
             };
 
             entries.push(newEntry);
-            saveDataToStorage();
-            updateTable();
-            resetForm();
-        } catch (e) {
-            alert("Invalid Code Format!");
-        }
+            saveDataToStorage(); updateTable(); updateLiveRingScore(); resetForm();
+        } catch (e) { alert("Invalid Code Format!"); }
     }
 
     function updateTable() {
@@ -313,26 +615,22 @@
         entries.forEach(entry => {
             const row = tbody.insertRow();
             row.innerHTML = `
-                <td>${entry.date}</td>
-                <td>${entry.meal}</td>
-                <td><strong>${entry.item}</strong></td>
-                <td>${entry.protein.toFixed(1)}</td>
-                <td>${entry.carbs.toFixed(1)}</td>
-                <td>${entry.fat.toFixed(1)}</td>
-                <td>${entry.sugar.toFixed(1)}</td>
-                <td>${entry.fiber.toFixed(1)}</td>
-                <td>${entry.calories.toFixed(0)}</td>
-                <td class="action-btns">
-                    <button class="btn-edit" onclick="editEntry(${entry.id})">Edit</button>
-                    <button class="btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
+                <td data-label="Date">${entry.date}</td>
+                <td data-label="Meal">${entry.meal}</td>
+                <td data-label="Food Item"><strong>${entry.item}</strong></td>
+                <td data-label="Protein">${entry.protein.toFixed(1)}</td>
+                <td data-label="Carbs">${entry.carbs.toFixed(1)}</td>
+                <td data-label="Fat">${entry.fat.toFixed(1)}</td>
+                <td data-label="Sugar">${entry.sugar.toFixed(1)}</td>
+                <td data-label="Fiber">${entry.fiber.toFixed(1)}</td>
+                <td data-label="Calories">${entry.calories.toFixed(0)}</td>
+                <td class="grid-action-btns">
+                    <button class="btn-edit" onclick="editEntry(${entry.id})"><i class="fas fa-edit"></i></button>
+                    <button class="btn-delete" onclick="deleteEntry(${entry.id})"><i class="fas fa-trash"></i></button>
                 </td>
             `;
-            totals.protein += entry.protein;
-            totals.carbs += entry.carbs;
-            totals.fat += entry.fat;
-            totals.sugar += entry.sugar;
-            totals.fiber += entry.fiber;
-            totals.calories += entry.calories;
+            totals.protein += entry.protein; totals.carbs += entry.carbs; totals.fat += entry.fat;
+            totals.sugar += entry.sugar; totals.fiber += entry.fiber; totals.calories += entry.calories;
         });
 
         document.getElementById('totalProtein').innerText = totals.protein.toFixed(1);
@@ -346,29 +644,27 @@
     function calculateAndRenderScores() {
         const scoreTbody = document.getElementById('scoreTableBody');
         scoreTbody.innerHTML = '';
-
         let dateGroups = {};
+
         entries.forEach(entry => {
             if(!dateGroups[entry.date]) {
-                dateGroups[entry.date] = { protein: 0, fiber: 0, fat: 0, carbs: 0, calories: 0, sugar: 0 };
+                dateGroups[entry.date] = { items: [], protein: 0, fiber: 0, fat: 0, carbs: 0, calories: 0, sugar: 0 };
             }
-            dateGroups[entry.date].protein += entry.protein;
-            dateGroups[entry.date].fiber += entry.fiber;
-            dateGroups[entry.date].fat += entry.fat;
-            dateGroups[entry.date].carbs += entry.carbs;
-            dateGroups[entry.date].calories += entry.calories;
-            dateGroups[entry.date].sugar += entry.sugar;
+            dateGroups[entry.date].items.push(entry.item);
+            dateGroups[entry.date].protein += entry.protein; dateGroups[entry.date].fiber += entry.fiber;
+            dateGroups[entry.date].fat += entry.fat; dateGroups[entry.date].carbs += entry.carbs;
+            dateGroups[entry.date].calories += entry.calories; dateGroups[entry.date].sugar += entry.sugar;
         });
 
         const dates = Object.keys(dateGroups).sort((a,b) => new Date(b) - new Date(a));
         if(dates.length === 0) {
-            scoreTbody.innerHTML = `<tr><td colspan="7" style="color: #888;">No Data</td></tr>`;
+            scoreTbody.innerHTML = `<tr><td colspan="14" style="color: #888;">No Data Available</td></tr>`;
             return;
         }
 
         dates.forEach(date => {
             const totals = dateGroups[date];
-            const metrics = dailyMetrics[date] || { steps: 0, running: 0, wakeTime: "07:00" };
+            const metrics = dailyMetrics[date] || {};
 
             let pScore = totals.protein >= 100 ? 10 : (totals.protein / 100) * 10;
             let fScore = totals.fiber >= 30 ? 10 : (totals.fiber / 30) * 10;
@@ -376,17 +672,21 @@
             let carbsScore = totals.carbs <= 300 ? 10 : (totals.carbs >= 400 ? 0 : 10 - (((totals.carbs - 300) / 100) * 10));
             let calScore = totals.calories <= 1800 ? 10 : (totals.calories >= 2000 ? 0 : 10 - (((totals.calories - 1800) / 200) * 10));
             let sugarScore = totals.sugar <= 25 ? 10 : (totals.sugar >= 35 ? 0 : 10 - (((totals.sugar - 25) / 10) * 10));
-            
             let dietRaw = pScore + fScore + fatScore + carbsScore + calScore + sugarScore;
-            let stepsScore = metrics.steps >= 12000 ? 10 : (metrics.steps / 12000) * 10;
-            let runScore = metrics.running >= 3 ? 10 : (metrics.running / 3) * 10;
+            
+            let actualSteps = metrics.steps !== undefined ? metrics.steps : 0;
+            let actualRunning = metrics.running !== undefined ? metrics.running : 0;
+            let stepsScore = actualSteps >= 12000 ? 10 : (actualSteps / 12000) * 10;
+            let runScore = actualRunning >= 3 ? 10 : (actualRunning / 3) * 10;
 
             let wakeScore = 0;
-            const [hours, minutes] = metrics.wakeTime.split(':').map(Number);
-            const wakeInMinutes = hours * 60 + minutes;
-            if (wakeInMinutes <= 420) wakeScore = 10;
-            else if (wakeInMinutes >= 540) wakeScore = 0;
-            else wakeScore = 10 - (((wakeInMinutes - 420) / 120) * 10);
+            if (metrics.wakeTime) {
+                const [hours, minutes] = metrics.wakeTime.split(':').map(Number);
+                const wakeInMinutes = hours * 60 + minutes;
+                if (wakeInMinutes <= 420) wakeScore = 10;
+                else if (wakeInMinutes >= 540) wakeScore = 0;
+                else wakeScore = 10 - (((wakeInMinutes - 420) / 120) * 10);
+            }
 
             let totalRaw = dietRaw + stepsScore + runScore + wakeScore;
             let final100 = (totalRaw / 90) * 100;
@@ -394,24 +694,22 @@
 
             const row = scoreTbody.insertRow();
             row.innerHTML = `
-                <td><strong>${date}</strong></td>
-                <td>${dietRaw.toFixed(1)}</td>
-                <td>${stepsScore.toFixed(1)}</td>
-                <td>${runScore.toFixed(1)}</td>
-                <td>${wakeScore.toFixed(1)}</td>
-                <td>${totalRaw.toFixed(1)}</td>
-                <td class="${scoreClass} final-score-cell">${final100.toFixed(0)}%</td>
+                <td data-label="Date"><strong>${date}</strong></td>
+                <td data-label="Food Items"><small>${totals.items.join(', ')}</small></td>
+                <td data-label="Protein">${totals.protein.toFixed(1)}</td>
+                <td data-label="Carbs">${totals.carbs.toFixed(1)}</td>
+                <td data-label="Fat">${totals.fat.toFixed(1)}</td>
+                <td data-label="Sugar">${totals.sugar.toFixed(1)}</td>
+                <td data-label="Fiber">${totals.fiber.toFixed(1)}</td>
+                <td data-label="Calories">${totals.calories.toFixed(0)}</td>
+                <td data-label="Diet Score"><strong>${dietRaw.toFixed(1)}</strong></td>
+                <td data-label="Steps">${actualSteps} <span style="font-size:10px;color:#718096;">(${stepsScore.toFixed(1)})</span></td>
+                <td data-label="Running">${actualRunning}k <span style="font-size:10px;color:#718096;">(${runScore.toFixed(1)})</span></td>
+                <td data-label="Wake Time">${metrics.wakeTime || 'N/A'} <span style="font-size:10px;color:#718096;">(${wakeScore.toFixed(1)})</span></td>
+                <td data-label="Raw Score">${totalRaw.toFixed(1)}</td>
+                <td data-label="Final Score" class="final-score-cell"><span class="${scoreClass}">${final100.toFixed(0)}%</span></td>
             `;
         });
-    }
-
-    function deleteEntry(id) {
-        if(confirm("Delete entry?")) {
-            entries = entries.filter(e => e.id !== id);
-            saveDataToStorage();
-            updateTable();
-            if(editId === id) resetForm();
-        }
     }
 
     function editEntry(id) {
@@ -421,11 +719,7 @@
         document.getElementById('mealDate').value = entry.date;
         document.getElementById('mealType').value = entry.meal;
         document.getElementById('jsonInput').value = entry.originalJson;
-        if(dailyMetrics[entry.date]) {
-            document.getElementById('daySteps').value = dailyMetrics[entry.date].steps;
-            document.getElementById('dayRunning').value = dailyMetrics[entry.date].running;
-            document.getElementById('wakeTime').value = dailyMetrics[entry.date].wakeTime;
-        }
+        loadExistingMetricsForDate(); updateLiveRingScore();
         document.getElementById('addBtn').style.display = 'none';
         document.getElementById('updateBtn').style.display = 'inline-block';
         document.getElementById('cancelBtn').style.display = 'inline-block';
@@ -438,37 +732,286 @@
             const index = entries.findIndex(e => e.id === editId);
             if(index !== -1) {
                 const date = document.getElementById('mealDate').value;
-                entries[index].date = date;
-                entries[index].meal = document.getElementById('mealType').value;
-                entries[index].item = parsedData.item || 'Unknown';
-                entries[index].protein = parseFloat(parsedData.protein) || 0;
-                entries[index].carbs = parseFloat(parsedData.carbs) || 0;
-                entries[index].fat = parseFloat(parsedData.fat) || 0;
-                entries[index].sugar = parseFloat(parsedData.sugar) || 0;
-                entries[index].fiber = parseFloat(parsedData.fiber) || 0;
-                entries[index].calories = parseFloat(parsedData.calories) || 0;
-                entries[index].originalJson = inputStr;
+                entries[index].date = date; entries[index].meal = document.getElementById('mealType').value;
+                entries[index].item = parsedData.item || 'Unknown'; entries[index].protein = parseFloat(parsedData.protein) || 0;
+                entries[index].carbs = parseFloat(parsedData.carbs) || 0; entries[index].fat = parseFloat(parsedData.fat) || 0;
+                entries[index].sugar = parseFloat(parsedData.sugar) || 0; entries[index].fiber = parseFloat(parsedData.fiber) || 0;
+                entries[index].calories = parseFloat(parsedData.calories) || 0; entries[index].originalJson = inputStr;
 
-                dailyMetrics[date] = {
-                    steps: parseFloat(document.getElementById('daySteps').value) || 0,
-                    running: parseFloat(document.getElementById('dayRunning').value) || 0,
-                    wakeTime: document.getElementById('wakeTime').value
-                };
+                if (!dailyMetrics[date]) dailyMetrics[date] = {};
+                const stepsInput = document.getElementById('daySteps').value.trim();
+                const runningInput = document.getElementById('dayRunning').value.trim();
+                const wakeInput = document.getElementById('wakeTime').value;
 
-                saveDataToStorage();
-                updateTable();
-                resetForm();
+                if (stepsInput !== "") dailyMetrics[date].steps = parseFloat(stepsInput);
+                if (runningInput !== "") dailyMetrics[date].running = parseFloat(runningInput);
+                if (wakeInput !== "") dailyMetrics[date].wakeTime = wakeInput;
+
+                saveDataToStorage(); updateTable(); updateLiveRingScore(); resetForm();
             }
         } catch (e) { alert("Error!"); }
     }
 
+    function deleteEntry(id) {
+        if(confirm("Are you sure?")) {
+            entries = entries.filter(e => e.id !== id);
+            saveDataToStorage(); updateTable(); updateLiveLiveScore();
+            if(editId === id) resetForm();
+        }
+    }
+
     function resetForm() {
-        editId = null;
-        document.getElementById('mealDate').valueAsDate = new Date();
+        editId = null; document.getElementById('mealDate').valueAsDate = new Date();
+        loadExistingMetricsForDate(); updateLiveRingScore();
         document.getElementById('jsonInput').value = '';
         document.getElementById('addBtn').style.display = 'inline-block';
         document.getElementById('updateBtn').style.display = 'none';
         document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    // Dynamic AI Insights Array Generator Engine (Formatted into clean list arrays)
+    function generateAIInsightsArray() {
+        const macros = currentRawScores.macros;
+        const finalPercentage = Math.round((currentRawScores.total / 90) * 100);
+        
+        let p1Arr = [];
+        let p2Arr = [];
+        let p3Arr = [];
+
+        if (!macros.calories || macros.calories === 0) {
+            return {
+                p1: ["No nutrition logs found for today.", "Paste your MDD code block to run diagnostic logs."],
+                p2: ["Overall performance metric evaluation is pending.", "Activity metrics and nutrition summaries are currently empty."],
+                p3: ["Input steps and habit scores to activate system insights.", "Maintain structure across daily targets."]
+            };
+        }
+
+        // Today's Analysis Array
+        p1Arr.push(`Total Volume: Logged ${macros.calories.toFixed(0)} kcal energy threshold.`);
+        p1Arr.push(`Macros Profile: Protein fraction reached ${macros.protein.toFixed(1)}g, Fiber fraction at ${macros.fiber.toFixed(1)}g.`);
+        if (finalPercentage >= 85) p1Arr.push("Status: Elite tier discipline executed. High routine efficiency standard maintained!");
+        else if (finalPercentage >= 65) p1Arr.push("Status: Acceptable performance baseline, but optimal targets were partially bypassed.");
+        else p1Arr.push("Status: Warning: Critical drift from target standards. Strict continuity required.");
+
+        // Deductions Reason Array
+        if (macros.protein < 100) p2Arr.push(`Diet Deficit: Missing ${Math.round(100 - macros.protein)}g to clear the baseline 100g Protein standard.`);
+        if (macros.fiber < 30) p2Arr.push(`Fiber Shortage: Missing ${Math.round(30 - macros.fiber)}g structural dietary fiber volume.`);
+        if (macros.fat > 55) p2Arr.push(`Fat Saturation: Lipid volume exceeded standard baseline (>55g ceiling).`);
+        if (macros.sugar > 25) p2Arr.push(`Refined Carb Spike: Monosaccharide fractions passed boundary limits (>25g ceiling).`);
+        
+        let stepsVal = parseFloat(document.getElementById('daySteps').value) || 0;
+        let runningVal = parseFloat(document.getElementById('dayRunning').value) || 0;
+        let wakeVal = document.getElementById('wakeTime').value;
+
+        if (stepsVal < 12000) p2Arr.push(`Cardio Baseline: Total daily movement volume is down by ${12000 - stepsVal} steps.`);
+        if (runningVal < 3) p2Arr.push(`Aerobic Cap: 3.0 KM running metric missing or incomplete.`);
+        if (!wakeVal || wakeVal > "07:00") p2Arr.push("Circadian Clock: Delayed wake up cycle logged (>7:00 AM standard ceiling).");
+
+        if (p2Arr.length === 0) p2Arr.push("Elite Status: Flawless diagnostic chart. Absolute target saturation achieved!");
+
+        // Action Remedies Plan Array
+        if (macros.protein < 100) p3Arr.push("Incorporate dense whole protein elements early inside breakfast/lunch blocks.");
+        if (macros.fiber < 30) p3Arr.push("Scale functional green fiber parts or custom raw vegetable iterations.");
+        if (macros.fat > 55 || macros.sugar > 25) p3Arr.push("Review item logs to isolate processed fats and additive refined sweeteners.");
+        if (stepsVal < 12000 || runningVal < 3) p3Arr.push("Deploy active micro-walk blocks after primary digestive windows.");
+        if (!wakeVal || wakeVal > "07:00") p3Arr.push("Restrict blue-spectrum light exposure past dark windows to regulate tomorrow's clock.");
+
+        if (p3Arr.length === 0) p3Arr.push("Performance Plan: Maintain current layout pattern. Excellent tracking consistency.");
+
+        return { p1: p1Arr, p2: p2Arr, p3: p3Arr };
+    }
+
+    // High Readability Premium PDF Generator Logic with TRUE 3D DYNAMIC SCORE RING & CLEAN INSIGHTS
+    function generateCleanPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'pt', 'a4');
+        const selectedDate = document.getElementById('mealDate').value;
+        const currentScore = document.getElementById('currentScoreDisplay').innerText;
+        const finalPercentage = Math.round((currentRawScores.total / 90) * 100);
+
+        const primaryColor = [44, 62, 80]; 
+
+        // 1. Title Header Block
+        doc.setFillColor(248, 250, 252);
+        doc.rect(40, 40, 515, 75, 'F');
+        doc.setDrawColor(226, 232, 240);
+        doc.rect(40, 40, 515, 75, 'S');
+
+        doc.setFont("helvetica", "bold"); doc.setFontSize(20);
+        doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+        doc.text("MDD PERFORMANCE REPORT", 55, 75);
+
+        doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+        doc.setTextColor(113, 128, 150);
+        doc.text(`Report Date: ${selectedDate}`, 55, 95);
+
+        // --- TRUE DYNAMIC 3D PIE SCORE RING BLOCK IN PDF ---
+        let centerX = 485, centerY = 77, radius = 25;
+        
+        let ringColor = [229, 62, 62]; 
+        if(finalPercentage >= 80) ringColor = [56, 161, 105]; 
+        else if(finalPercentage >= 50) ringColor = [221, 107, 32]; 
+
+        doc.setLineWidth(6); doc.setDrawColor(200, 205, 215);
+        doc.circle(centerX + 1, centerY + 1.5, radius, 'S');
+
+        doc.setLineWidth(5); doc.setDrawColor(240, 244, 248);
+        doc.circle(centerX, centerY, radius, 'S');
+
+        doc.setDrawColor(ringColor[0], ringColor[1], ringColor[2]);
+        let startAngle = 0; let endAngle = (finalPercentage / 100) * 360;
+        
+        for (let i = startAngle; i <= endAngle; i += 2) {
+            let rad = (i - 90) * Math.PI / 180; let nextRad = ((i + 2) - 90) * Math.PI / 180;
+            let x1 = centerX + radius * Math.cos(rad); let y1 = centerY + radius * Math.sin(rad);
+            let x2 = centerX + radius * Math.cos(nextRad); let y2 = centerY + radius * Math.sin(nextRad);
+            doc.line(x1, y1, x2, y2);
+        }
+
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+        doc.setTextColor(44, 62, 80);
+        doc.text(currentScore, centerX - 10, centerY + 4);
+
+        // 2. Score Summary Table
+        doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+        doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+        doc.text("1. Component Performance Scores Summary", 40, 150);
+
+        doc.autoTable({
+            startY: 165,
+            margin: { left: 40, right: 40 },
+            head: [['Diet Score (/60)', 'Steps Score (/10)', 'Run Score (/10)', 'Wake Score (/10)', 'Raw Score (/90)']],
+            body: [[
+                currentRawScores.diet.toFixed(1),
+                currentRawScores.steps.toFixed(1),
+                currentRawScores.run.toFixed(1),
+                currentRawScores.wake.toFixed(1),
+                currentRawScores.total.toFixed(1)
+            ]],
+            theme: 'grid',
+            headStyles: { fillColor: [118, 75, 162], fontStyle: 'bold' },
+            styles: { font: 'helvetica', fontSize: 10, halign: 'center' }
+        });
+
+        // 3. Section: Daily Metrics
+        let currentY = doc.lastAutoTable.finalY + 30;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+        doc.text("2. Daily Logged Activity Values", 40, currentY);
+
+        const steps = document.getElementById('daySteps').value || 'N/A';
+        const running = document.getElementById('dayRunning').value || 'N/A';
+        const wake = document.getElementById('wakeTime').value || 'N/A';
+
+        doc.autoTable({
+            startY: currentY + 15,
+            margin: { left: 40 },
+            head: [['Activity Metric', 'Logged Value', 'Target Standard']],
+            body: [
+                ['Total Steps Count', steps, '12,000 Steps'],
+                ['Running Distance', running ? running + ' KM' : 'N/A', '3.0 KM'],
+                ['Wake Up Time', wake, '07:00 AM']
+            ],
+            theme: 'striped',
+            headStyles: { fillColor: [44, 62, 80], fontStyle: 'bold' },
+            styles: { font: 'helvetica', fontSize: 10 }
+        });
+
+        // 4. Section: Diet Entries Breakdown
+        currentY = doc.lastAutoTable.finalY + 30;
+        doc.text("3. Diet & Nutrition Logs Details", 40, currentY);
+
+        let bodyData = [];
+        let totalP = 0, totalC = 0, totalF = 0, totalS = 0, totalFib = 0, totalCal = 0;
+
+        entries.forEach(entry => {
+            if(entry.date === selectedDate) {
+                bodyData.push([
+                    entry.meal, entry.item, entry.protein.toFixed(1), entry.carbs.toFixed(1),
+                    entry.fat.toFixed(1), entry.sugar.toFixed(1), entry.fiber.toFixed(1), entry.calories.toFixed(0)
+                ]);
+                totalP += entry.protein; totalC += entry.carbs; totalF += entry.fat;
+                totalS += entry.sugar; totalFib += entry.fiber; totalCal += entry.calories;
+            }
+        });
+
+        if(bodyData.length > 0) {
+            bodyData.push([
+                { content: 'Total Summary', colSpan: 2, styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalP.toFixed(1), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalC.toFixed(1), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalF.toFixed(1), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalS.toFixed(1), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalFib.toFixed(1), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } },
+                { content: totalCal.toFixed(0), styles: { fontStyle: 'bold', fillColor: [237, 242, 247] } }
+            ]);
+        }
+
+        doc.autoTable({
+            startY: currentY + 15,
+            margin: { left: 40, right: 40 },
+            head: [['Meal', 'Food Item Logged', 'Prot (g)', 'Carb (g)', 'Fat (g)', 'Sug (g)', 'Fib (g)', 'Cals']],
+            body: bodyData.length > 0 ? bodyData : [['No entries found for this specific date.', '', '', '', '', '', '', '']],
+            theme: 'grid',
+            headStyles: { fillColor: [49, 130, 206], fontStyle: 'bold' },
+            styles: { font: 'helvetica', fontSize: 9, halign: 'center' },
+            columnStyles: { 1: { halign: 'left', fontStyle: 'bold' } }
+        });
+
+        // --- 5. HIGH-CONTRAST DYNAMIC AI INSIGHTS CLEAN LIST VIEW ---
+        currentY = doc.lastAutoTable.finalY + 35;
+        
+        doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+        doc.setTextColor(85, 26, 139); // Deep Velvet Dark Violet for main title
+        doc.text("4. AI Insights & Strategic Recommendations", 40, currentY);
+        
+        const insights = generateAIInsightsArray();
+        let nextY = currentY + 20;
+
+        // Sub Section 1: Today's Analysis
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
+        doc.setTextColor(44, 62, 80);
+        doc.text("A. Today's General Log Analysis", 45, nextY);
+        nextY += 14;
+
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+        doc.setTextColor(74, 85, 104);
+        insights.p1.forEach(line => {
+            const splitLine = doc.splitTextToSize(`- ${line}`, 500);
+            doc.text(splitLine, 55, nextY);
+            nextY += (splitLine.length * 12);
+        });
+        nextY += 6;
+
+        // Sub Section 2: Score Deductions
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
+        doc.setTextColor(197, 48, 48); // Red tint for deductions headline
+        doc.text("B. Target Deviation & Deductions Reasons", 45, nextY);
+        nextY += 14;
+
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+        doc.setTextColor(74, 85, 104);
+        insights.p2.forEach(line => {
+            const splitLine = doc.splitTextToSize(`- ${line}`, 500);
+            doc.text(splitLine, 55, nextY);
+            nextY += (splitLine.length * 12);
+        });
+        nextY += 6;
+
+        // Sub Section 3: Action Plan
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
+        doc.setTextColor(39, 103, 73); // Green tint for actionable improvement plan
+        doc.text("C. Actionable Metric Improvement Plan", 45, nextY);
+        nextY += 14;
+
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+        doc.setTextColor(74, 85, 104);
+        insights.p3.forEach(line => {
+            const splitLine = doc.splitTextToSize(`- ${line}`, 500);
+            doc.text(splitLine, 55, nextY);
+            nextY += (splitLine.length * 12);
+        });
+
+        doc.save(`MDD-Report-${selectedDate}.pdf`);
     }
 </script>
 </body>
